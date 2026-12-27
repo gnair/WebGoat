@@ -4488,7 +4488,7 @@ exports.moduleUrl = function(name, component) {
     var sep = component == "snippets" ? "/" : "-";
     var base = parts[parts.length - 1];
     if (component == "worker" && sep == "-") {
-        var re = new RegExp("^" + component + "[\\-_]|[\\-_]" + component + "$", "g");
+        var re = /^worker[\-_]|[\-_]worker$/g;
         base = base.replace(re, "");
     }
 
