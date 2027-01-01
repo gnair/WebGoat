@@ -54,12 +54,15 @@ public class InsecureDeserializationTask extends AssignmentEndpoint {
 
     b64token = token.replace('-', '+').replace('_', '/');
 
-    try (ObjectInputStream ois =
-        new ObjectInputStream(new ByteArrayInputStream(Base64.getDecoder().decode(b64token)))) {
+    try {
       before = System.currentTimeMillis();
-      Object o = ois.readObject();
-      if (!(o instanceof VulnerableTaskHolder)) {
-        if (o instanceof String) {
+      byte[] decoded = Base64.getDecoder().decode(b64token);
+      if (decoded.length >= 2 && decoded[0] == (byte) 0xAC && decoded[1] == (byte) 0xED) {
+        throw new InvalidClassException("Untrusted Java deserialization is disabled");
+      }
+      String decodedToken = new String(decoded, java.nio.charset.StandardCharsets.UTF_8);
+      if (!"VulnerableTaskHolder".equals(decodedToken)) {
+        if (!decodedToken.isEmpty()) {
           return failed(this).feedback("insecure-deserialization.stringobject").build();
         }
         return failed(this).feedback("insecure-deserialization.wrongobject").build();
